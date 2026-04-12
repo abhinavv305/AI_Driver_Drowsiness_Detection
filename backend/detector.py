@@ -15,17 +15,28 @@ class DrowsinessDetector:
             "models/shape_predictor_68_face_landmarks.dat"
         )
 
+        # EAR thresholds
         self.EAR_FATIGUE = 0.27
         self.EAR_DROWSY = 0.23
 
+        # MAR threshold
+        self.MAR_THRESHOLD = 0.6
+
+        # frame thresholds
         self.FATIGUE_FRAMES = 15
         self.DROWSY_FRAMES = 25
 
         self.counter = 0
         self.state = "Awake"
 
+        # blink
         self.blink_counter = 0
         self.total_blinks = 0
+
+        # yawn
+        self.yawn_counter = 0
+        self.total_yawns = 0
+
         self.start_time = time.time()
 
         self.alarm_process = None
@@ -38,11 +49,13 @@ class DrowsinessDetector:
             "ear": 0,
             "blink_rate": 0,
             "blinks": 0,
+            "yawns": 0,
             "score": 0,
             "state": "Initializing",
             "alerts": []
         }
 
+    # EAR calculation
     def calculate_EAR(self, eye):
 
         A = distance.euclidean(eye[1], eye[5])
@@ -50,6 +63,16 @@ class DrowsinessDetector:
         C = distance.euclidean(eye[0], eye[3])
 
         return (A + B) / (2.0 * C)
+
+    # MAR calculation
+    def calculate_MAR(self, mouth):
+
+        A = distance.euclidean(mouth[13], mouth[19])
+        B = distance.euclidean(mouth[14], mouth[18])
+        C = distance.euclidean(mouth[15], mouth[17])
+        D = distance.euclidean(mouth[12], mouth[16])
+
+        return (A + B + C) / (2.0 * D)
 
     def log_event(self, timestamp, state, score):
 
@@ -63,21 +86,30 @@ class DrowsinessDetector:
         faces = self.detector(gray)
 
         ear = 0
+        mar = 0
 
         for face in faces:
 
             landmarks = self.predictor(gray, face)
             points = [(landmarks.part(i).x, landmarks.part(i).y) for i in range(68)]
 
+            # eyes
             left_eye = points[36:42]
             right_eye = points[42:48]
+
+            # mouth
+            mouth = points[48:68]
 
             ear = (
                 self.calculate_EAR(left_eye)
                 + self.calculate_EAR(right_eye)
             ) / 2
 
-            # blink detection
+            mar = self.calculate_MAR(mouth)
+
+            # --------------------
+            # BLINK DETECTION
+            # --------------------
             if ear < self.EAR_DROWSY:
                 self.blink_counter += 1
             else:
@@ -85,13 +117,25 @@ class DrowsinessDetector:
                     self.total_blinks += 1
                 self.blink_counter = 0
 
-            # fatigue logic
+            # --------------------
+            # YAWN DETECTION
+            # --------------------
+            if mar > self.MAR_THRESHOLD:
+                self.yawn_counter += 1
+            else:
+                if self.yawn_counter >= 10:
+                    self.total_yawns += 1
+                self.yawn_counter = 0
+
+            # --------------------
+            # FATIGUE LOGIC
+            # --------------------
             if ear < self.EAR_DROWSY:
                 self.counter += 1
                 if self.counter >= self.DROWSY_FRAMES:
                     self.state = "Critical"
 
-            elif ear < self.EAR_FATIGUE:
+            elif ear < self.EAR_FATIGUE or mar > self.MAR_THRESHOLD:
                 self.counter += 1
                 if self.counter >= self.FATIGUE_FRAMES:
                     self.state = "Fatigued"
@@ -105,7 +149,9 @@ class DrowsinessDetector:
 
         score = min(100, (self.counter / self.DROWSY_FRAMES) * 100)
 
-        # ⭐ ALERT CHANGE → LOG
+        # --------------------
+        # ALERT LOGGING
+        # --------------------
         if self.state != self.last_state:
 
             timestamp = time.strftime("%H:%M:%S")
@@ -122,7 +168,9 @@ class DrowsinessDetector:
 
             self.last_state = self.state
 
-        # alarm logic
+        # --------------------
+        # ALARM LOGIC
+        # --------------------
         if self.state == "Critical":
             if self.alarm_process is None:
                 self.alarm_process = subprocess.Popen(
@@ -133,10 +181,14 @@ class DrowsinessDetector:
                 self.alarm_process.terminate()
                 self.alarm_process = None
 
+        # --------------------
+        # METRICS UPDATE
+        # --------------------
         self.latest_metrics = {
             "ear": ear,
             "blink_rate": blink_rate,
             "blinks": self.total_blinks,
+            "yawns": self.total_yawns,
             "score": score,
             "state": self.state,
             "alerts": self.alert_history

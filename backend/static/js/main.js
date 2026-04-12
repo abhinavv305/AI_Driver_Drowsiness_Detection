@@ -48,6 +48,7 @@ async function updateMetrics() {
         document.getElementById("ear").innerText = data.ear.toFixed(2)
         document.getElementById("blink").innerText = data.blink_rate.toFixed(1)
         document.getElementById("blinkCount").innerText = data.blinks
+        document.getElementById("yawnCount").innerText = data.yawns
 
         document.getElementById("scoreText").innerText = Math.floor(data.score) + "%"
         document.getElementById("bar").style.width = data.score + "%"
