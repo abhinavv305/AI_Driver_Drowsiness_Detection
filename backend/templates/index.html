@@ -4,53 +4,123 @@
 <head>
 
     <title>DriveSafe AI</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}">
 
 </head>
 
 <body>
 
-    <div class="header">🚗 DriveSafe AI</div>
+    <div class="header">
+        🚗 DriveSafe AI
+    </div>
+
+    <!-- WARNING BANNER -->
+
+    <div id="yawnWarning" class="warning-banner">
+        ⚠️ YAWNING DETECTED
+    </div>
 
     <div class="main">
 
+        <!-- CAMERA -->
+
         <div class="camera">
+
             <h2>LIVE CAMERA FEED</h2>
+
             <img src="/video">
+
         </div>
+
+        <!-- SIDE PANEL -->
 
         <div class="side">
 
-            <div class="card">
-                <h2>CURRENT STATUS</h2>
-                <div id="state" class="state normal">Loading...</div>
-            </div>
+            <!-- STATUS -->
 
             <div class="card">
+
+                <h2>CURRENT STATUS</h2>
+
+                <div id="state" class="state normal">
+                    Loading...
+                </div>
+
+            </div>
+
+            <!-- SCORE -->
+
+            <div class="card">
+
                 <h2>DROWSINESS SCORE</h2>
 
                 <div class="progress">
+
                     <div id="bar" class="progress-bar"></div>
+
                 </div>
 
                 <div id="scoreText">0%</div>
 
             </div>
+
+            <!-- METRICS -->
+
             <div class="card">
+
                 <h2>LIVE METRICS</h2>
-                <div class="metric">EAR : <span id="ear">--</span></div>
-                <div class="metric">Blink Rate : <span id="blink">--</span></div>
-                <div class="metric">Total Blinks : <span id="blinkCount">--</span></div>
-                <div class="metric">Yawns : <span id="yawnCount">--</span></div>
+
+                <div class="metric">
+                    EAR : <span id="ear">--</span>
+                </div>
+
+                <div class="metric">
+                    Blink Rate : <span id="blink">--</span>
+                </div>
+
+                <div class="metric">
+                    Total Blinks : <span id="blinkCount">--</span>
+                </div>
+
+                <div class="metric">
+                    Yawns : <span id="yawnCount">--</span>
+                </div>
+
+                <div class="metric">
+                    Session Time :
+                    <span id="sessionTime">--</span>
+                </div>
+
             </div>
+
+            <!-- ALERT HISTORY -->
+
             <div class="card">
+
                 <h2>Alert History</h2>
+
                 <div id="alertBox"></div>
+
             </div>
+
+            <!-- LATEST SCREENSHOT -->
+
             <div class="card">
-                <h2>EAR Trend</h2>
-                <canvas id="earChart"></canvas>
+
+                <h2>Latest Critical Capture</h2>
+
+                <img
+                    id="latestShot"
+                    src=""
+                    style="
+                        width:100%;
+                        border-radius:10px;
+                        margin-top:10px;
+                    "
+                >
+
             </div>
 
         </div>

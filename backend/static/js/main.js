@@ -1,100 +1,137 @@
-let earData = []
-let labels = []
-
-const ctx = document.getElementById("earChart").getContext("2d")
-
-const chart = new Chart(ctx, {
-    type: "line",
-    data: {
-        labels: labels,
-        datasets: [
-            {
-                label: "EAR",
-                data: earData,
-                borderColor: "#00ffc8",
-                borderWidth: 2,
-                pointRadius: 0,
-                fill: false,
-                tension: 0.25
-            },
-            {
-                label: "Threshold",
-                data: [],
-                borderColor: "red",
-                borderWidth: 2,
-                borderDash: [6, 6],
-                pointRadius: 0,
-                fill: false
-            }
-        ]
-    },
-    options: {
-        animation: false,
-        responsive: true,
-        scales: {
-            x: { ticks: { display: false } },
-            y: { min: 0, max: 0.4 }
-        }
-    }
-})
-
 async function updateMetrics() {
 
     try {
 
         let res = await fetch("/metrics")
+
         let data = await res.json()
 
-        document.getElementById("ear").innerText = data.ear.toFixed(2)
-        document.getElementById("blink").innerText = data.blink_rate.toFixed(1)
-        document.getElementById("blinkCount").innerText = data.blinks
-        document.getElementById("yawnCount").innerText = data.yawns
+        // LIVE METRICS
+        document.getElementById("ear").innerText =
+            data.ear.toFixed(2)
 
-        document.getElementById("scoreText").innerText = Math.floor(data.score) + "%"
-        document.getElementById("bar").style.width = data.score + "%"
+        document.getElementById("blink").innerText =
+            data.blink_rate.toFixed(1)
 
-        let stateDiv = document.getElementById("state")
-        stateDiv.innerText = data.state
+        document.getElementById("blinkCount").innerText =
+            data.blinks
 
-        stateDiv.className = "state "
+        document.getElementById("yawnCount").innerText =
+            data.yawns
 
-        if (data.state === "Awake") stateDiv.classList.add("normal")
-        else if (data.state === "Fatigued") stateDiv.classList.add("fatigued")
-        else stateDiv.classList.add("critical")
+        // SCORE
+        document.getElementById("scoreText").innerText =
+            Math.floor(data.score) + "%"
 
-        // ⭐ SIMPLE STABLE GRAPH
+        document.getElementById("bar").style.width =
+            data.score + "%"
 
-        if (earData.length > 25) {
-            earData.shift()
-            labels.shift()
+        // DRIVER STATE
+        let stateDiv =
+            document.getElementById("state")
+
+        stateDiv.innerText =
+            data.state
+
+        stateDiv.className = "state"
+
+        if (data.state === "Awake") {
+
+            stateDiv.classList.add("normal")
+
         }
 
-        earData.push(data.ear)
-        labels.push("")
+        else if (data.state === "Fatigued") {
 
-        chart.data.datasets[1].data = Array(earData.length).fill(0.23)
+            stateDiv.classList.add("fatigued")
 
-        chart.update('none')
+        }
+
+        else {
+
+            stateDiv.classList.add("critical")
+
+        }
+
         // ALERT HISTORY
-
-        let box = document.getElementById("alertBox")
+        let box =
+            document.getElementById("alertBox")
 
         if (box) {
-
             box.innerHTML = ""
 
-            data.alerts.slice().reverse().forEach(a => {
+            data.alerts
+                .slice()
+                .reverse()
+                .forEach(a => {
 
-                let div = document.createElement("div")
-                div.innerText = a.time + " → " + a.state
-                div.style.marginTop = "6px"
+                    let div =
+                        document.createElement("div")
 
-                box.appendChild(div)
+                    div.innerText =
+                        a.time + " → " + a.state
 
-            })
+                    div.style.marginTop = "8px"
+
+                    box.appendChild(div)
+
+                })
 
         }
-    } catch (e) {
+
+        // SESSION TIME
+        let timeElement = document.getElementById("sessionTime")
+
+        if (timeElement) {
+            let now = new Date()
+            timeElement.innerText =
+                now.toLocaleTimeString()
+        }
+
+        // YAWNING WARNING
+        let yawnWarning = document.getElementById("yawnWarning")
+
+        if (yawnWarning) {
+            if (
+                data.state === "Fatigued"
+                && data.yawns > 0
+            ) {
+                yawnWarning.style.display =
+                    "block"
+            }
+
+            else {
+                yawnWarning.style.display =
+                    "none"
+            }
+        }
+
+        // LATEST SCREENSHOT
+        try {
+
+            let shotRes =
+                await fetch("/latest_screenshot")
+
+            let shotData =
+                await shotRes.json()
+
+            if (shotData.image) {
+
+                document.getElementById(
+                    "latestShot"
+                ).src =
+                    shotData.image +
+                    "?t=" +
+                    new Date().getTime()
+            }
+        }
+
+        catch (e) {
+            console.log("screenshot error")
+        }
+
+    }
+    catch (e) {
         console.log("metrics error")
     }
 
