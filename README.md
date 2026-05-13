@@ -1,64 +1,99 @@
 # 🚗 DriveSafe AI — Driver Drowsiness Detection System
 
-A real-time AI-powered driver monitoring system that detects eye closure, fatigue level, and drowsiness using computer vision and provides live alerts through a web dashboard.
+A real-time AI-powered driver monitoring system that detects driver fatigue, drowsiness, eye closure, and yawning using computer vision techniques. The system provides live monitoring, alert generation, fatigue analytics, and critical event capture through an interactive web dashboard.
 
 ---
 
-## ⭐ Features
+# ⭐ Features
 
-- Real-time face & eye landmark detection using dlib
-- Eye Aspect Ratio (EAR) based fatigue detection
-- Multi-level state detection:
+- Real-time face landmark detection using dlib
+- Eye Aspect Ratio (EAR) based eye fatigue detection
+- Mouth Aspect Ratio (MAR) based yawn detection
+- Multi-level driver state monitoring:
   - Awake
   - Fatigued
   - Critical (Drowsy)
-- Live monitoring dashboard (Flask Web UI)
-- Real-time EAR trend graph visualization
-- Blink rate & total blink analytics
-- Alarm alert when driver becomes drowsy
-- Alert history timeline panel
-- Persistent CSV logging of fatigue events
+- Real-time web dashboard using Flask
+- Live camera streaming
+- Blink rate and total blink analytics
+- Total yawn count tracking
+- Drowsiness score visualization
+- Alert history timeline
+- CSV logging system for fatigue events
+- Automatic alarm triggering during critical state
+- Automatic screenshot capture during critical drowsiness
+- Latest critical screenshot preview in dashboard
+- Responsive modern UI for monitoring
 
 ---
 
-## 🧠 System Architecture
+# 🧠 System Architecture
 
-Web Dashboard (Frontend)  
+Camera Input  
 ↓  
-Flask Server (Backend API)  
+Face & Landmark Detection  
 ↓  
-Drowsiness Detection Engine  
+EAR + MAR Calculation  
 ↓  
-Camera Input + Alert System  
+Fatigue Analysis Engine  
+↓  
+Alert System + Screenshot Capture  
+↓  
+Flask Backend API  
+↓  
+Live Web Dashboard  
 
 ---
 
-## ⚙️ Tech Stack
+# ⚙️ Tech Stack
 
 - Python
 - OpenCV
 - dlib
 - Flask
-- Chart.js
 - NumPy
 - SciPy
+- HTML
+- CSS
+- JavaScript
 
 ---
 
-## 📁 Project Structure
-assets/
-backend/
-detector.py
-server.py
-templates/
-static/
-logs/
-models/
-requirements.txt
-.gitignore
-README.md
+# 📁 Project Structure
+
+AI_Driver_Drowsiness_Detection/
+
+│── backend/  
+│   │── detector.py  
+│   │── server.py  
+│   │  
+│   ├── templates/  
+│   │   └── index.html  
+│   │  
+│   └── static/  
+│       ├── css/  
+│       │   └── style.css  
+│       │  
+│       └── js/  
+│           └── main.js  
+│
+│── assets/  
+│   └── alarm.wav  
+│
+│── logs/  
+│   └── event_log.csv  
+│
+│── screenshots/  
+│
+│── models/  
+│   └── shape_predictor_68_face_landmarks.dat  
+│
+│── requirements.txt  
+│── .gitignore  
+│── README.md  
 
 ---
+
 
 ## 🚀 How To Run
 
