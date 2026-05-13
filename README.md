@@ -59,40 +59,37 @@ Live Web Dashboard
 
 ---
 
-# 📁 Project Structure
+## 📁 Project Structure
 
-AI_Driver_Drowsiness_Detection/
-
-│── backend/  
-│   │── detector.py  
-│   │── server.py  
-│   │  
-│   ├── templates/  
-│   │   └── index.html  
-│   │  
-│   └── static/  
-│       ├── css/  
-│       │   └── style.css  
-│       │  
-│       └── js/  
-│           └── main.js  
+```bash
+AI_Driver_Drowsiness_Detection
 │
-│── assets/  
-│   └── alarm.wav  
+├── backend
+│   ├── detector.py
+│   ├── server.py
+│   ├── templates
+│   │   └── index.html
+│   └── static
+│       ├── css
+│       │   └── style.css
+│       └── js
+│           └── main.js
 │
-│── logs/  
-│   └── event_log.csv  
+├── assets
+│   └── alarm.wav
 │
-│── screenshots/  
+├── logs
+│   └── event_log.csv
 │
-│── models/  
-│   └── shape_predictor_68_face_landmarks.dat  
+├── screenshots
 │
-│── requirements.txt  
-│── .gitignore  
-│── README.md  
-
----
+├── models
+│   └── shape_predictor_68_face_landmarks.dat
+│
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
 
 
 ## 🚀 How To Run
